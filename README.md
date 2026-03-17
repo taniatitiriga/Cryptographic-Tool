@@ -4,16 +4,34 @@ Encrypts and decrypts files or stdin using a byte-level rotation cipher.
 
 ---
 
-## Files
+## Structure
 
 | File | What it does |
 |------|--------------|
 | `src/cryptographic_tool/main.py` | CLI entry point |
-| `src/cryptographic_tool/ciphers/rot.py` | encrypt/decrypt logic |
+| `src/cryptographic_tool/ciphers` | ciphers implementation |
 | `src/cryptographic_tool/in_out.py` | file and stdin/stdout helpers |
 | `tests/test_cipher.py` | tests |
 
 ---
+
+## Installation
+ 
+Requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
+ 
+Clone and install:
+```
+git clone https://github.com/taniatitiriga/Cryptographic-Tool
+cd Cryptographic-Tool
+uv sync
+```
+ 
+Install dev dependencies:
+```
+uv sync --group dev
+```
+
+ ---
 
 ## Usage
 
