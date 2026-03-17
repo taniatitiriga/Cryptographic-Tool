@@ -18,13 +18,13 @@ Encrypts and decrypts files or stdin using a byte-level rotation cipher.
 ## Usage
 
 ```
-cryptographic-tool -cipher rot -e|-d -rot NUMBER [-i INPUT_FILE] [-o OUTPUT_FILE]
+cryptographic-tool -cipher rot [ROT] -e|-d [-i INPUT_FILE] [-o OUTPUT_FILE]
 ```
 
-- `-cipher` cipher to use
+- `-cipher NAME [PARAM ...]` cipher to use with parameters
 - `-e` encrypt
 - `-d` decrypt
-- `-rot NUMBER` rotation value (any integer, positive or negative)
+- `ROT` rotation value (any integer, positive or negative) used by `rot` (required)
 - `-i FILE` read from file instead of stdin
 - `-o FILE` write to file instead of stdout
 
@@ -34,22 +34,22 @@ cryptographic-tool -cipher rot -e|-d -rot NUMBER [-i INPUT_FILE] [-o OUTPUT_FILE
 
 Encrypt a file:
 ```
-cryptographic-tool -cipher rot -e -rot 42 -i plain.txt -o enc.bin
+cryptographic-tool -cipher rot 42 -e -i plain.txt -o enc.bin
 ```
 
 Decrypt it back:
 ```
-cryptographic-tool -cipher rot -d -rot 42 -i enc.bin -o plain.txt
+cryptographic-tool -cipher rot 42 -d -i enc.bin -o plain.txt
 ```
 
 Pipe from stdin:
 ```
-echo "hello" | cryptographic-tool -cipher rot -e -rot 7 -o enc.bin
+echo "hello" | cryptographic-tool -cipher rot 7 -e -o enc.bin
 ```
 
 Decrypt to stdout:
 ```
-cryptographic-tool -cipher rot -d -rot 7 -i enc.bin
+cryptographic-tool -cipher rot 7 -d -i enc.bin
 ```
 
 ---
