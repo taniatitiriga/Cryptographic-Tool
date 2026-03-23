@@ -1,12 +1,12 @@
-BYTE_MASK = 0xFF
+BYTE_SIZE = 0xFF
 
 def encrypt_bytes(data: bytes, r: int) -> bytes:
-    """Rotate with value r."""
-    rot = r & BYTE_MASK
-    return bytes(((b + rot) & BYTE_MASK) for b in data)
+    """Rotate bytes with value r."""
+    rot = r & BYTE_SIZE
+    return bytes(((b + rot) & BYTE_SIZE) for b in data)
 
 def decrypt_bytes(data: bytes, r: int) -> bytes:
-    """Rotate back to initial value."""
-    rot = (-r) & BYTE_MASK
+    """Rotate bytes back to initial value."""
+    rot = (-r) & BYTE_SIZE
     return encrypt_bytes(data, rot)
 

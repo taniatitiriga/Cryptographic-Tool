@@ -8,73 +8,96 @@ CIPHERS = {
     "rot": (rot_encrypt, rot_decrypt),
 }
 
-def parse_cipher_and_params(cipher_tokens: list[str]) -> tuple[str, list[str]]:
-    if not cipher_tokens:
+# parse command arguments
+def parse_cipher(cipher: list[str]) -> tuple[str, list[str]]:
+    if not cipher:
         raise ValueError("Missing cipher name.")
-    name = cipher_tokens[0]
-    return name, cipher_tokens[1:]
+    name = cipher[0]
+    return name, cipher[1:]
 
-def parse_rot_param(params: list[str]) -> int:
-    if not params:
-        raise ValueError("rot cipher requires a rotation integer, e.g. -cipher rot 42")
+def get_rot(params: list[str]) -> int:
+    # get rotation value
     if len(params) != 1:
-        raise ValueError("rot cipher expects exactly 1 integer parameter.")
+        raise ValueError("syntax: -cipher rot [int]")
     try:
         return int(params[0])
     except ValueError as exc:
-        raise ValueError("rot cipher parameter must be an integer.") from exc
+        raise ValueError("syntax: -cipher rot [int]") from exc
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        description="Encrypt or decrypt data using a chosen cipher."
+        description="Cryptographic tool - encrypt and decrypt"
     )
     p.add_argument(
         "-cipher",
         nargs="+",
         required=True,
         metavar=("NAME", "PARAM"),
-        help="Cipher and optional parameters, e.g. -cipher rot 42",
+        help="exapmle: -cipher rot 42",
     )
     mode = p.add_mutually_exclusive_group(required=True)
-    mode.add_argument("-e", dest="mode", action="store_const", const="encrypt",
-                      help="Encrypt the input.")
-    mode.add_argument("-d", dest="mode", action="store_const", const="decrypt",
-                      help="Decrypt the input.")
-    p.add_argument("-i", dest="input", metavar="FILE", default=None,
-                   help="Input file. Reads from stdin if omitted.")
-    p.add_argument("-o", dest="output", metavar="FILE", default=None,
-                   help="Output file. Writes to stdout if omitted.")
+    mode.add_argument(
+        "-e", 
+        dest="mode", 
+        action="store_const", 
+        const="encrypt", 
+        help="Encrypt"
+    )
+    mode.add_argument(
+        "-d", 
+        dest="mode", 
+        action="store_const", 
+        const="decrypt", 
+        help="Decrypt"
+    )
+    p.add_argument(
+        "-i", 
+        dest="input", 
+        metavar="FILE", 
+        default=None, 
+        help="Input file or stdin (default)"
+    )
+    p.add_argument(
+        "-o", 
+        dest="output", 
+        metavar="FILE", 
+        default=None, 
+        help="Output file or stdin (default)"
+    )
+    
     return p
+
 
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
 
     try:
-        cipher_name, cipher_params = parse_cipher_and_params(args.cipher)
+        cipher, c_param = parse_cipher(args.cipher)
     except ValueError as exc:
         print(f"Argument error: {exc}", file=sys.stderr)
         return 2
 
-    if cipher_name not in CIPHERS:
-        print(f"Argument error: unknown cipher '{cipher_name}'.", file=sys.stderr)
+    if cipher not in CIPHERS:
+        print(f"No '{cipher}' option.", file=sys.stderr)
         return 2
 
-    encrypt_fn, decrypt_fn = CIPHERS[cipher_name]
+    # get functions for cipher
+    e, d = CIPHERS[cipher] 
 
     try:
         data = read_input(args.input)
     except OSError as exc:
-        print(f"Error reading input: {exc}", file=sys.stderr)
+        print(f"Input error: {exc}", file=sys.stderr)
         return 1
 
     try:
-        fn = encrypt_fn if args.mode == "encrypt" else decrypt_fn
-        if cipher_name == "rot":
-            rot = parse_rot_param(cipher_params)
+        fn = e if args.mode == "encrypt" else d
+        if cipher == "rot":
+            rot = get_rot(c_param)
             result = fn(data, rot)
         else:
-            raise ValueError(f"Cipher '{cipher_name}' is not implemented.")
+            raise ValueError(f"Cipher '{cipher}' not found.")
     except ValueError as exc:
         print(f"Cipher error: {exc}", file=sys.stderr)
         return 1
@@ -82,7 +105,7 @@ def main() -> int:
     try:
         write_output(result, args.output)
     except OSError as exc:
-        print(f"Error writing output: {exc}", file=sys.stderr)
+        print(f"Output error: {exc}", file=sys.stderr)
         return 1
 
     return 0
